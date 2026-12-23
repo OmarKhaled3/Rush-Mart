@@ -16,9 +16,11 @@ tenant, domain and menu.
 1. **Authentication > Sign In / Providers**: turn on **Allow anonymous sign-ins**. Guest
    checkout needs it; without it, placing an order fails.
 2. **Authentication > URL Configuration**: Site URL `https://order.rushmart-eg.com`.
-3. **Authentication > Attack Protection** (before announcing the app): enable CAPTCHA with
-   **Cloudflare Turnstile**, paste the Turnstile **secret key** there, and put the **site key**
-   in Vercel as `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+3. **Authentication > Attack Protection** (optional, off for now): leave CAPTCHA off. Checkout
+   works without it. To switch the bot check on later, do both halves together: enable CAPTCHA
+   with **Cloudflare Turnstile** here and paste the Turnstile **secret key**, then add the
+   **site key** in Vercel as `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and redeploy. With CAPTCHA on in
+   Supabase but no site key in Vercel, every guest sign-in fails.
 4. **Authentication > Users > Add user**: create the owner and staff logins (email, password,
    auto confirm). Then link them to Rush Mart with SQL (SQL Editor), replacing the emails:
 
@@ -32,7 +34,9 @@ tenant, domain and menu.
    on conflict (tenant_id, user_id) do update set role = excluded.role;
    ```
 
-Free-plan projects pause after a week without traffic; upgrade the plan before launch.
+The project is on the free plan, which pauses after a week without traffic. While it is paused
+the app cannot load the menu or take orders. Resume it from the Supabase dashboard (project >
+**Restore project**). Upgrading to a paid plan stops the pausing.
 
 ## 2. Vercel project
 
@@ -47,7 +51,7 @@ This is a **second** Vercel project on the same GitHub repo as the marketing sit
    | `NEXT_PUBLIC_SUPABASE_URL` | `https://worreirmaaigkdmgsuwe.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the project's publishable key (`sb_publishable_...`, Supabase > Project Settings > API Keys) |
    | `DEFAULT_TENANT_SLUG` | `rushmart` |
-   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key (once step 1.3 is done) |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional. Leave unset while the bot check is off (see step 1.3) |
 
    Never set `SUPABASE_SECRET_KEY`, `TENANT_FALLBACK_ALL_HOSTS`, `SUPABASE_PROXY_TARGET` or
    `NEXT_PUBLIC_SUPABASE_BROWSER_URL` on Vercel.
